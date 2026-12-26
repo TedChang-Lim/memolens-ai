@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050c09">
+  <title>MemoLens AI</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <div>
+          <p class="brand-sub">MEMOMIND · 사진 전용 v1.0.4</p>
+          <h1>MemoLens AI</h1>
+        </div>
+      </div>
+      <span class="pill" id="devicePill"><i></i><span id="deviceLabel">연결 중</span></span>
+    </header>
+
+    <nav class="tabs tabs-2" role="tablist" aria-label="기능 선택">
+      <button type="button" class="tab active" role="tab" data-tab="photo" aria-selected="true">사진 분석</button>
+      <button type="button" class="tab" role="tab" data-tab="settings" aria-selected="false">설정</button>
+    </nav>
+
+    <p class="status-line" id="statusLine" role="status">준비 완료 · 사진만 고르시면 AI가 알아서 분석합니다.</p>
+
+    <section class="panel active" id="panel-photo" role="tabpanel">
+      <button type="button" class="btn primary wide pick-hero" id="pickPhotoBtn">📷 사진 고르기 (자동 분석)</button>
+      <p class="hint">폰 기본 카메라로 찍은 뒤 여기서 고르시면 <strong>AI가 스스로 파악</strong>해 안경 화면에 바로 띄웁니다. 맥북 없이 전 세계 어디서나 작동합니다.</p>
+
+      <div class="preview-card" id="photoPreviewCard" hidden>
+        <img id="photoPreviewImg" alt="선택한 사진 미리보기">
+        <div class="preview-meta">
+          <span id="photoMetaText">사진 준비됨</span>
+          <button type="button" class="link-btn" id="clearPhotoBtn">사진 빼기</button>
+        </div>
+      </div>
+
+      <form class="followup-form" id="followupForm" hidden>
+        <div class="followup-row">
+          <input id="followupInput" type="text" maxlength="300" placeholder="이 사진에 대해 추가로 궁금한 점 (선택)">
+          <button type="submit" class="btn secondary small" id="followupBtn">물어보기</button>
+        </div>
+        <small class="followup-meta" id="followupMeta">10분간 같은 사진 맥락을 기억합니다</small>
+      </form>
+
+      <div class="result-card" id="resultCard" hidden>
+        <strong id="resultTitle">분석 결과</strong>
+        <p id="resultText"></p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-settings" role="tabpanel" hidden>
+      <div class="settings-card">
+        <strong class="section-head">Google Gemini 연결 (맥북 불필요)</strong>
+        <label class="field-label" for="apiKeyInput">Gemini API 키 (폰 비공개 저장소에만 보관)</label>
+        <div class="inline-row">
+          <input id="apiKeyInput" type="password" placeholder="GEMINI_API_KEY 붙여넣기" autocomplete="off">
+          <button type="button" class="btn ghost small" id="clearKeyBtn">삭제</button>
+        </div>
+
+        <label class="field-label" for="modelSelect">모델 선택</label>
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (1.2초 · 권장)</option>
+          <option value="gemini-flash-lite-latest">gemini-flash-lite-latest (1.3초 · 경량)</option>
+          <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (1.3초)</option>
+        </select>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="timeoutSelect">사진 기억 시간</label>
+            <select id="timeoutSelect">
+              <option value="5">5분</option>
+              <option value="10" selected>10분 (기본)</option>
+              <option value="20">20분</option>
+              <option value="30">30분</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="autoAnalyzeSelect">사진 선택 시</label>
+            <select id="autoAnalyzeSelect">
+              <option value="true" selected>바로 자동 분석</option>
+              <option value="false">수동 확인 후</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="userTitleInput">호칭 (선택)</label>
+            <input id="userTitleInput" type="text" maxlength="16" placeholder="예: 마스터님, 대표님 (비워도 됨)" autocomplete="off">
+          </div>
+          <div>
+            <label class="field-label" for="toneSelect">응답 말투</label>
+            <select id="toneSelect">
+              <option value="polite" selected>정중한 존댓말</option>
+              <option value="concise">간결한 요약체</option>
+              <option value="casual">친근한 반말</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input id="autoSendCheck" type="checkbox" checked>
+          <span>분석 완료 시 안경 화면에 자동 전송</span>
+        </label>
+
+        <div class="action-row top-gap">
+          <button type="button" class="btn primary" id="saveSettingsBtn">설정 저장</button>
+          <button type="button" class="btn secondary" id="testConnBtn">연결 테스트</button>
+        </div>
+        <pre class="diag-box" id="diagBox" hidden></pre>
+      </div>
+    </section>
+
+    <section class="glasses-panel" aria-label="안경 화면 미리보기">
+      <div class="glasses-head">
+        <span class="session-badge" id="sessionBadge">대기</span>
+        <span class="model-badge" id="modelBadge">gemini-2.5-flash</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="glassesCanvas" width="600" height="350"></canvas>
+      </div>
+      <div class="glasses-controls">
+        <button type="button" class="ctrl" id="prevPageBtn">◀ 이전</button>
+        <span class="page-indicator" id="pageIndicator">1 / 1</span>
+        <button type="button" class="ctrl" id="nextPageBtn">다음 ▶</button>
+        <button type="button" class="ctrl accent" id="resendBtn">안경 전송</button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      안경 조작: 버튼 1회 = 다음 · 2회 = 이전 · 길게 = 초기화 · 고개 좌/우 = 이동
+    </footer>
+  </main>
+
+  <script type="module" src="./plugin.js"></script>
+</body>
+</html>
